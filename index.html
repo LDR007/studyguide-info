@@ -5513,6 +5513,10 @@ policy-map global_policy
     </footer>
     <script>
       // ── HASH ROUTING & VIEWS ──
+      // Titolo SEO definito nel <title>: va mantenuto sulla home, perché è
+      // quello che Google e Bing mostrano nei risultati di ricerca
+      const SEO_TITLE = document.title;
+
       function showView(name) {
         document
           .querySelectorAll(".view")
@@ -5533,13 +5537,15 @@ policy-map global_policy
         const titleSpan = document.querySelector("#dynamic-title span");
         if (name === "home") {
           titleSpan.innerText = "Home";
-          document.title = "Study Guide — Home";
+          document.title = SEO_TITLE;
         } else if (name === "informatica") {
           titleSpan.innerText = "Informatica";
-          document.title = "Study Guide — Informatica";
+          document.title =
+            "Informatica: SQL, PHP, PDO, Modello E-R e Normalizzazione | Study Guide";
         } else if (name === "sistemi") {
           titleSpan.innerText = "Sistemi e Reti";
-          document.title = "Study Guide — Sistemi e Reti";
+          document.title =
+            "Sistemi e Reti: Subnetting, Routing, VLAN e Sicurezza | Study Guide";
         }
       }
 
