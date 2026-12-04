@@ -60,10 +60,6 @@
     <title>
       Guida SQL, PHP, Database e Sistemi e Reti | Study Guide Informatica
     </title>
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-      rel="stylesheet"
-    />
     <link rel="canonical" href="https://ldr007.github.io/studyguide-info/" />
 
     <!-- Favicons -->
@@ -80,8 +76,6 @@
       rel="stylesheet"
     />
 
-    <!-- Speed up the Prism CDN handshake -->
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
     <style>
       :root {
         --bg: #0e0f14;
@@ -969,9 +963,16 @@
           color: #000 !important;
         }
 
-        /* Evita che una sezione venga spezzata a metà pagina */
-        section {
+        /* Le sezioni sono troppo lunghe per stare in una pagina: evita di
+           spezzare solo blocchi brevi (codice, tabelle, box) e i titoli */
+        pre,
+        table,
+        .callout {
           break-inside: avoid;
+        }
+        h2,
+        h3 {
+          break-after: avoid;
         }
 
         /* Nascondi i colori di sfondo delle tabelle */
@@ -996,15 +997,17 @@
         opacity: 1;
         transform: translateY(0);
       }
-      /* Nascondi footer sulla home */
-      #view-home footer {
-        display: none;
-      }
-
-      /* Nascondi footer in stampa */
       @media print {
+        /* Nascondi footer in stampa */
         footer {
           display: none !important;
+        }
+        /* Le sezioni non ancora "rivelate" hanno opacity 0: in stampa
+           devono essere sempre visibili */
+        section[id] {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
         }
       }
     </style>
@@ -1051,6 +1054,7 @@
   </head>
   <body>
     <div id="reading-progress"></div>
+    <div id="nav-overlay"></div>
     <header>
       <div class="header-left">
         <button id="mobile-menu-toggle">☰</button>
@@ -1109,8 +1113,8 @@
         <div id="sistemi-badges" class="badges" style="display: none">
           <a class="badge reti" href="#sistemi/s-hardware">Hardware</a>
           <a class="badge reti" href="#sistemi/s-subnet">Subnet</a>
-          <a class="badge reti" href="#sistemi/s-routing">Routing</a>
-          <a class="badge reti" href="#sistemi/s-sicurezza">Security</a>
+          <a class="badge reti" href="#sistemi/s-modulo4">Routing</a>
+          <a class="badge reti" href="#sistemi/s-modulo5">Security</a>
         </div>
       </div>
     </header>
@@ -5506,11 +5510,6 @@ policy-map global_policy
         ✉ non disponibile
       </a>
     </footer>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-
     <script>
       // ── HASH ROUTING & VIEWS ──
       function showView(name) {
@@ -5525,6 +5524,10 @@ policy-map global_policy
           name === "informatica" ? "flex" : "none";
         document.getElementById("sistemi-badges").style.display =
           name === "sistemi" ? "flex" : "none";
+
+        // Il footer sta fuori dalle view: nascondilo sulla home
+        const footer = document.getElementById("site-footer");
+        if (footer) footer.style.display = name === "home" ? "none" : "";
 
         const titleSpan = document.querySelector("#dynamic-title span");
         if (name === "home") {
@@ -5692,7 +5695,9 @@ policy-map global_policy
 
       function addHighlight(element, term) {
         if (!term) return;
-        const regex = new RegExp(`(${term})`, "gi");
+        // Escape dei caratteri speciali: "c++", "(" o "." non devono rompere la RegExp
+        const safeTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`(${safeTerm})`, "gi");
 
         const treeWalker = document.createTreeWalker(
           element,
@@ -5770,23 +5775,23 @@ policy-map global_policy
                 break;
               }
             }
-            if (foundView) {
-              showView(foundView);
-              window.location.hash = foundView;
-              activeView = document.getElementById("view-" + foundView);
-            } else {
-              showView("informatica");
-              window.location.hash = "informatica";
-              activeView = document.getElementById("view-informatica");
-            }
+            const targetView = foundView || "informatica";
+            showView(targetView);
+            // replaceState non genera "hashchange": così handleHash() non
+            // azzera la ricerca appena digitata
+            history.replaceState(null, "", "#" + targetView);
+            activeView = document.getElementById("view-" + targetView);
           }
 
           // Filtra le section annidate per una ricerca intelligente
           if (activeView) {
             const mainTopics = activeView.querySelectorAll("main > section");
             mainTopics.forEach((topic) => {
-              const h2 = topic.querySelector("h2");
-              const titleText = h2 ? h2.textContent.toLowerCase() : "";
+              // Informatica usa h2 come titolo di sezione, Sistemi usa h3
+              const heading = topic.querySelector("h2, h3");
+              const titleText = heading
+                ? heading.textContent.toLowerCase()
+                : "";
 
               if (titleText.includes(term)) {
                 topic.style.display = "block";

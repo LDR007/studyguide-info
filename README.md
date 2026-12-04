@@ -13,7 +13,7 @@ Questo progetto non è solo un documento di testo, ma una piccola Web App (SPA) 
 - 🔍 **Ricerca Globale Live:** Motore di ricerca integrato che filtra dinamicamente i paragrafi ed evidenzia le parole chiave cercate in tempo reale.
 - 📱 **Mobile-First & Responsive:** Layout adattabile a qualsiasi schermo, con sidebar a comparsa (drawer) su dispositivi mobili.
 - 🖨️ **Stampa Ottimizzata (`@media print`):** Pronta per la stampa su carta o PDF. Rimuove automaticamente navbar, bottoni e colori di sfondo per risparmiare inchiostro e garantire la massima leggibilità.
-- 💻 **Syntax Highlighting:** Blocchi di codice formattati dinamicamente grazie all'integrazione di [Prism.js](https://prismjs.com/).
+- 💻 **Syntax Highlighting:** Blocchi di codice (SQL, PHP, HTML, CSS) colorati con classi CSS dedicate, senza librerie esterne.
 - 📖 **Reading Progress Bar:** Barra di avanzamento superiore per tenere traccia della lettura.
 
 ---

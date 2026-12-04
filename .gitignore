@@ -1,0 +1,7 @@
+# macOS
+.DS_Store
+
+# Copie di lavoro e appunti sorgente (non pubblicati sul sito)
+backup/
+informatica.txt
+sistemi.txt
